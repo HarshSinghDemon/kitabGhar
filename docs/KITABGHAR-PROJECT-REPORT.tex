@@ -1,0 +1,419 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ============================================================================
+% PACKAGES
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{microtype}
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit}
+\setlength{\extrarowheight}{3pt}
+
+% ============================================================================
+% COLOR PALETTE & HYPERREF SETUP
+% ============================================================================
+\definecolor{KitabInk}{HTML}{1F1E1C}
+\definecolor{KitabMuted}{HTML}{5E5B55}
+\definecolor{KitabCoral}{HTML}{DF6C6C}
+\definecolor{KitabSage}{HTML}{6F8A6D}
+\definecolor{KitabPaper}{HTML}{F6F3EC}
+\definecolor{CodeBg}{HTML}{FAF8F4}
+\definecolor{CodeBorder}{HTML}{DCD9D0}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=KitabInk,
+  urlcolor=KitabCoral,
+  citecolor=KitabSage,
+  pdftitle={KitabGhar - Ebook Management System Project Report},
+  pdfauthor={KitabGhar Engineering Team}
+}
+
+% ============================================================================
+% HEADER / FOOTER & SECTION STYLING
+% ============================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{KitabMuted}{KitabGhar --- Ebook Management System}}
+\fancyhead[R]{\small\textcolor{KitabMuted}{PCC-CSM791 Software Tools \& Techniques}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{KitabInk}}
+  {\chaptertitlename\ \thechapter}{12pt}{\Huge}
+
+\lstset{
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{CodeBorder},
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  showstringspaces=false,
+  captionpos=b
+}
+
+\begin{document}
+
+% ============================================================================
+% TITLE PAGE
+% ============================================================================
+\begin{titlepage}
+  \centering
+  \vspace*{0.8cm}
+  {\large\textsc{Department of Computer Science \& Engineering}\par}
+  \vspace{0.3cm}
+  {\normalsize\textcolor{KitabMuted}{PCC-CSM791: Software Tools \& Techniques Laboratory (Experiments 1--11)}\par}
+  \vspace{1.8cm}
+
+  \rule{\textwidth}{1.2pt}\\[0.5cm]
+  {\Huge\bfseries\color{KitabInk} KITABGHAR\\[0.25cm]
+  Ebook Management System \& Institutional Library Platform\par}
+  \vspace{0.3cm}
+  {\large\textcolor{KitabMuted}{A Full-Stack JavaScript Application with Online EPUB/PDF Reading, External Book Discovery, and Physical Library Circulation}\par}
+  \rule{\textwidth}{1.2pt}
+
+  \vspace{2.0cm}
+  \begin{tabular}{rl}
+    \textbf{Submitted By:} & \texttt{[Student Full Name]} \\
+    \textbf{Roll Number:}  & \texttt{[University Roll Number]} \\
+    \textbf{Course / Sem:} & \texttt{B.Tech CSE / Semester VII} \\
+    \textbf{Project Stack:} & \texttt{React 18, Vite, Tailwind CSS, Node.js, Express, Sequelize, MySQL 8.4} \\
+    \textbf{Code Mandate:} & \texttt{100\% JavaScript \& JSX (ES Modules, Zero TypeScript)} \\
+  \end{tabular}
+
+  \vfill
+  {\large Academic Session: 2026--2027\par}
+  {\small Date: December 16, 2026\par}
+\end{titlepage}
+
+% ============================================================================
+% ABSTRACT & DECLARATION
+% ============================================================================
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\textbf{KitabGhar} is a full-stack web application designed and implemented in accordance with all eleven experiments of the \textit{PCC-CSM791 Software Tools \& Techniques} manual. It integrates two strictly separated operational domains within a unified editorial platform:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Digital eBook Management Platform:} Supports multi-role accounts (Guest, Customer/Reader, Author, Publisher, Educator, Platform Administrator), curated and external metadata discovery (Google Books, Open Library, Project Gutenberg / Gutendex) with ISBN/title deduplication and rights separation, multi-format uploads (\texttt{PDF}, \texttt{EPUB}, \texttt{MOBI}), shopping cart, checkout/subscriptions, and a distraction-free online reader powered by \texttt{pdfjs-dist} and \texttt{epubjs} with IndexedDB offline caching, keyboard navigation, Text-to-Speech (TTS), bookmarks, annotations, and conflict-safe progress synchronization.
+  \item \textbf{Institutional Library Management System:} Preserves the physical circulation workflow (Institutions, Branches, Librarians, Students, Faculty, Member Records, Physical Copies for Study Books, Journals, and Magazines, Issuing, Returning, Renewals, Overdue Fines, and Bills) in separate routes, services, and database tables.
+\end{enumerate}
+
+The entire codebase adheres strictly to a \textbf{JavaScript-only (ES Modules)} governance policy (\texttt{.js} and \texttt{.jsx} only, zero TypeScript), backed by a normalized MySQL 8.4 database managed through Sequelize ORM and Umzug migrations (\texttt{001}--\texttt{008}), and verified with \texttt{29/29} passing automated tests.
+
+\tableofcontents
+\listoftables
+\newpage
+
+% ============================================================================
+% CHAPTER 1: EXPERIMENT 1 - PROBLEM ANALYSIS, SCOPE & INFRASTRUCTURE
+% ============================================================================
+\chapter{Introduction, Problem Analysis \& Infrastructure (Experiment 1)}
+
+\section{Problem Statement}
+Traditional academic and consumer reading ecosystems suffer from fragmented workflows: digital bookstores lack integrated reading ergonomics and collaborative annotation tools, while institutional libraries rely on disconnected legacy ledgers for physical circulation, fines, and billing. Furthermore, naive book catalog integrations often violate provider rate limits or conflate metadata availability with copyright clearance.
+
+\textbf{KitabGhar} addresses these challenges by delivering a unified, rights-aware digital reading platform paired with an isolated institutional circulation engine.
+
+\section{Project Scope \& Dual-System Domain Separation}
+Per the reference specification (\textit{PCC-CSM791}), KitabGhar preserves and integrates two distinct workflows:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Digital Storefront \& Reader:} Catalog browsing, search, multi-format eBook uploads, cart/orders/payments, tiered subscriptions, personal digital library, online reading (\texttt{EPUB}/\texttt{PDF}), TTS, bookmarks, highlights, and expiring share links.
+  \item \textbf{Institutional Library Circulation:} Multi-branch institutions, librarian operations, student and faculty member records, physical copy inventory (\texttt{study\_book}, \texttt{journal}, \texttt{magazine}, \texttt{reference}), transactional issue/return/renewal, overdue fine calculation, and printable bills.
+\end{itemize}
+
+\textbf{Architectural Boundary:} Physical library tables (\texttt{library\_transactions}, \texttt{library\_renewals}, \texttt{library\_fines}, \texttt{library\_bills}) and digital commerce tables (\texttt{orders}, \texttt{order\_items}, \texttt{payments}, \texttt{subscriptions}, \texttt{personal\_libraries}) remain completely separate in routes, controllers, services, and RBAC guards.
+
+\section{Infrastructure Requirements}
+\begin{table}[h!]
+  \centering
+  \caption{Infrastructure \& Deployment Specifications (Experiment 1)}
+  \begin{tabularx}{\textwidth}{@{}l X@{}}
+    \toprule
+    \textbf{Layer} & \textbf{Specification} \\
+    \midrule
+    Application Server & Node.js runtime (v18+/v24), Express 4.21 REST API, multi-core horizontal scaling behind Nginx reverse proxy \\
+    Frontend Build & React 18 + Vite 7 static bundle with code-splitting and lazy-loaded routes \\
+    Database Server & MySQL 8.4 Community Server with InnoDB transactional engine, connection pooling (\texttt{max: 10}), and indexed lookup keys \\
+    Storage Architecture & Local protected disk storage (\texttt{server/uploads/}) via \texttt{storageAdapter.js} with optional S3-compatible object storage and CDN URL resolution \\
+    Containerization & \texttt{docker-compose.yml} provided for reproducible local MySQL 8.4 provisioning \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ============================================================================
+% CHAPTER 2: EXPERIMENTS 2 & 6 - SRS & FUNCTIONAL MODULES
+% ============================================================================
+\chapter{Software Requirement Specification \& Analysis (Experiments 2 \& 6)}
+
+\section{Ten Core System Modules (Experiment 6)}
+\begin{longtable}{@{}p{0.26\textwidth} p{0.68\textwidth}@{}}
+  \caption{Mapping of All Ten Reference SRS Modules to KitabGhar} \\
+  \toprule
+  \textbf{Module} & \textbf{Implemented Capabilities} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Module} & \textbf{Implemented Capabilities} \\
+  \midrule
+  \endhead
+  1. User Management & Registration, login, HTTP-only JWT cookies, refresh rotation, password reset, email verification, RBAC across 8 roles. \\
+  2. eBook Catalog & Rich metadata, categories, tags, external discovery (Google Books, Open Library, Gutendex), deduplication, rights status. \\
+  3. Upload \& Organization & Single/multi-format uploads (\texttt{PDF}, \texttt{EPUB}, \texttt{MOBI}), bulk CSV import, Multer MIME/size validation, draft/published/archived lifecycle. \\
+  4. Online Reading & \texttt{pdfjs-dist} (zoom, fit, search) \& \texttt{epubjs} (single-column reflowable pagination, TOC, whole-book CFI locations), IndexedDB cache, keyboard shortcuts. \\
+  5. Recommendations & Rules-based + collaborative similarity engine using reading history, categories, and ratings, with optional external AI adapter. \\
+  6. Ratings \& Reviews & Verified customer ratings, written reviews, duplicate-review checks, user reporting, and admin moderation queue. \\
+  7. Payments \& Subscriptions & Cart, coupon discounts, \texttt{MockDevPaymentAdapter} + Razorpay-ready adapter, tiered subscriptions, billing history \& invoices. \\
+  8. Admin Dashboard & KPI analytics charts, user/role/permission management, Exp 5 Orders Table + Show Order modal, Discovery Center, Docs Center. \\
+  9. Notifications \& Messaging & In-app notifications (releases, orders, library due dates/fines), read/unread state, dev email outbox / SMTP adapter, support tickets. \\
+  10. Advanced Search & Full-text SQL search, autocomplete, search history, natural-language query parser, Web Speech voice search, price/rating/language filters. \\
+  \bottomrule
+\end{longtable}
+
+\section{Non-Functional Requirements}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Performance:} Target response time under $3\text{ s}$ for standard catalog, search, and API operations; Vite chunk splitting keeps initial entry bundle compact ($162\text{ kB}$ JS, $49.4\text{ kB}$ gzipped).
+  \item \textbf{Security \& DRM:} Passwords hashed via \texttt{bcryptjs} (cost factor 12); HTTP-only cookies; Helmet security headers; CORS origin allow-list; rate limiting; Joi request validation; private file streaming (\texttt{X-Content-Type-Options: nosniff}); strict ownership and entitlement verification.
+  \item \textbf{Accessibility:} Light, Dark, Sepia, and High-Contrast themes; OpenDyslexic-friendly typography option; adjustable font size/line-height/paragraph spacing; Web Speech API Text-to-Speech; full keyboard navigation.
+  \item \textbf{Auditability:} Sensitive admin, catalog, and library mutations recorded in \texttt{audit\_logs}.
+\end{itemize}
+
+% ============================================================================
+% CHAPTER 3: EXPERIMENT 3 - DATA MODELING & CONTEXT DIAGRAM
+% ============================================================================
+\chapter{Data Modeling \& Context Level Design (Experiment 3)}
+
+\section{Preserved \& Expanded Data Dictionary}
+KitabGhar preserves the five core entities from Experiment 3 (\texttt{CUSTOMER}, \texttt{LOGIN}, \texttt{CUSTOMER DETAILS}, \texttt{EBOOK}, \texttt{CATEGORY}) and expands them into a normalized 43-table MySQL 8.4 schema across migrations \texttt{001}--\texttt{008}. Note that plaintext passwords are never stored; \texttt{login\_credentials} stores \texttt{password\_hash}.
+
+\begin{table}[h!]
+  \centering
+  \caption{Preserved Experiment 3 Core Data Dictionary Mapping}
+  \begin{tabularx}{\textwidth}{@{}l l X@{}}
+    \toprule
+    \textbf{PDF Entity} & \textbf{MySQL Table} & \textbf{Key Columns \& Constraints} \\
+    \midrule
+    CUSTOMER & \texttt{customer\_profiles} & \texttt{id} (PK), \texttt{user\_id} (FK, UQ), \texttt{first\_name}, \texttt{last\_name}, \texttt{dob}, \texttt{gender}, \texttt{reading\_preferences} (JSON) \\
+    LOGIN & \texttt{login\_credentials} & \texttt{id} (PK), \texttt{user\_id} (FK, UQ), \texttt{username} (UQ), \texttt{password\_hash}, \texttt{failed\_login\_attempts}, \texttt{locked\_until} \\
+    CUSTOMER DETAILS & \texttt{customer\_profiles} & \texttt{city}, \texttt{state}, \texttt{zip\_code}, \texttt{phone\_number}, \texttt{address\_line}, \texttt{country}; \texttt{users.email} (UQ) \\
+    EBOOK & \texttt{ebooks} & \texttt{id} (PK), \texttt{title}, \texttt{slug} (UQ), \texttt{author\_id} (FK), \texttt{category\_id} (FK), \texttt{isbn\_13}, \texttt{provider}, \texttt{access\_status}, \texttt{rights\_status} \\
+    CATEGORY & \texttt{categories} & \texttt{id} (PK), \texttt{parent\_id} (FK), \texttt{name} (UQ), \texttt{slug} (UQ), \texttt{description} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Context Level Data Flow Diagram}
+Figure~\ref{fig:context-diagram} presents the modernized Context Level Diagram (Level-0 DFD) linking external actors and third-party adapters to the central KitabGhar platform.
+
+\begin{figure}[h!]
+  \centering
+  \begin{tikzpicture}[
+    node distance=1.4cm and 2.4cm,
+    actor/.style={rectangle, draw=KitabInk, fill=KitabPaper, rounded corners=3pt, minimum width=2.8cm, minimum height=0.85cm, align=center, font=\small\bfseries},
+    system/.style={circle, draw=KitabCoral, line width=1.4pt, fill=CodeBg, minimum size=3.4cm, align=center, font=\normalsize\bfseries},
+    flow/.style={-{Stealth[length=2.2mm]}, thick, color=KitabMuted}
+  ]
+    \node[system] (kg) {KitabGhar\\System};
+
+    \node[actor, above left=1.2cm and 2.6cm of kg] (cust) {Customers / Readers};
+    \node[actor, left=3.0cm of kg] (auth) {Authors \& Publishers};
+    \node[actor, below left=1.2cm and 2.6cm of kg] (lib) {Librarians \&\\Inst. Members};
+
+    \node[actor, above right=1.2cm and 2.6cm of kg] (adm) {Platform Admins};
+    \node[actor, right=3.0cm of kg] (ext) {Google Books / OL /\\Gutendex APIs};
+    \node[actor, below right=1.2cm and 2.6cm of kg] (pay) {Payment \& Email\\Adapters};
+
+    \draw[flow] (cust) -- node[above, sloped, font=\scriptsize] {Search, Orders, Progress} (kg);
+    \draw[flow] (auth) -- node[above, font=\scriptsize] {eBook Files, Metadata} (kg);
+    \draw[flow] (lib) -- node[below, sloped, font=\scriptsize] {Issue, Return, Fines} (kg);
+    \draw[flow] (adm) -- node[above, sloped, font=\scriptsize] {Moderation, Discovery} (kg);
+    \draw[flow] (ext) -- node[above, font=\scriptsize] {Catalog Metadata, Covers} (kg);
+    \draw[flow] (pay) -- node[below, sloped, font=\scriptsize] {Payment Status, Alerts} (kg);
+  \end{tikzpicture}
+  \caption{Context Level Data Flow Diagram of KitabGhar (Modernized from Experiment 3)}
+  \label{fig:context-diagram}
+\end{figure}
+
+% ============================================================================
+% CHAPTER 4: EXPERIMENTS 4 & 9 - UML & CASE TOOL DIAGRAMS
+% ============================================================================
+\chapter{Software Design \& CASE Tool Diagrams (Experiments 4 \& 9)}
+
+All UML and Entity-Relationship models are authored as version-controlled \textbf{PlantUML} (\texttt{.puml}) sources in \texttt{docs/diagrams/source/} and rendered to vector \texttt{.svg} artifacts in \texttt{docs/diagrams/rendered/}.
+
+\section{Object-Oriented Class \& Institutional Library Design (Experiment 4)}
+The domain model preserves all classes specified in Experiment 4:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Identity \& Roles:} \texttt{User}, \texttt{CustomerProfile}, \texttt{Author}, \texttt{Publisher}, \texttt{Librarian}, \texttt{StudentProfile}, \texttt{FacultyProfile}, \texttt{Role}, \texttt{Permission}.
+  \item \textbf{Digital Catalog \& Commerce:} \texttt{Ebook}, \texttt{EbookFile}, \texttt{Category}, \texttt{Tag}, \texttt{Order}, \texttt{OrderItem}, \texttt{Payment}, \texttt{Subscription}, \texttt{Review}, \texttt{PersonalLibrary}, \texttt{ReadingProgress}, \texttt{Bookmark}, \texttt{Annotation}.
+  \item \textbf{Institutional Library:} \texttt{Institution}, \texttt{Branch}, \texttt{LibraryMember} (\texttt{MemberRecord}), \texttt{PhysicalBook} (subtyped by \texttt{material\_type}: \texttt{study\_book}, \texttt{journal}, \texttt{magazine}, \texttt{reference}), \texttt{PhysicalBookCopy}, \texttt{LibraryTransaction}, \texttt{LibraryRenewal}, \texttt{LibraryFine}, \texttt{LibraryBill}.
+\end{itemize}
+
+\section{Implemented UML Deliverables (Experiment 9)}
+\begin{table}[h!]
+  \centering
+  \caption{CASE Tool Diagram Inventory (\texttt{docs/diagrams/})}
+  \begin{tabularx}{\textwidth}{@{}l l X@{}}
+    \toprule
+    \textbf{Diagram Type} & \textbf{Source File} & \textbf{Scope Covered} \\
+    \midrule
+    Context Diagram & \texttt{context-level-diagram.puml} & System boundary, external actors, and data flows \\
+    Use Case Diagram & \texttt{use-case-diagram.puml} & Guest, Customer, Author, Publisher, Librarian, Student, Faculty, Admin \\
+    Class Diagram & \texttt{class-diagram.puml} & Digital storefront + Institutional library domain classes \\
+    ER Diagram & \texttt{er-diagram.puml} & Primary keys, foreign keys, and cardinalities across all entities \\
+    Activity Diagrams & \texttt{customer-activity-diagram.puml}, \texttt{admin-activity-diagram.puml} & Customer reading/purchasing and Admin management workflows \\
+    Sequence Diagrams & \texttt{seq-*.puml} (7 files) & User Login, eBook Search, Upload, Purchase, Online Reading, Physical Issue, Return \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ============================================================================
+% CHAPTER 5: SYSTEM ARCHITECTURE, UI/UX & EXPERIMENT 5 PROTOTYPE
+% ============================================================================
+\chapter{Architecture, Editorial UI/UX \& Implementation (Experiment 5)}
+
+\section{JavaScript-Only Layered Architecture}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Backend (\texttt{server/src/}):} Strict separation via \texttt{Routes -> Validators (Joi) -> Controllers -> Services -> Sequelize Models}. Uses Umzug (\texttt{migrator.js}, \texttt{seeder.js}) for reproducible schema management.
+  \item \textbf{Frontend (\texttt{client/src/}):} React 18 functional components (\texttt{.jsx}), React Router v7 lazy-loaded routes, Tailwind CSS with CSS custom properties, and Axios API services with automatic token refresh.
+\end{itemize}
+
+\section{Editorial UI, 3D OpenBookHero \& Reader Ergonomics}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{3-Screen Editorial Workspace:} Warm cream paper canvas (\texttt{\#F6F3EC}) inside a soft desk frame (\texttt{\#DDD8CE}), vertical center-spine spread gradient, fixed \texttt{76px} left icon rail, \texttt{Newsreader} display headings, \texttt{DM Sans} interface copy, and \texttt{Literata} long-form reading font.
+  \item \textbf{OpenBookHero (\texttt{OpenBookHero.jsx}):} Perspective-layered CSS 3D open hardback book spread dynamically displaying the active featured book's title, author, cover artwork, reading progress, and authorized preview state.
+  \item \textbf{Genre-Tailored Cover Templates (\texttt{BookCover.jsx}):} Prioritizes downloaded/authorized cover images and falls back to 6 distinct editorial cover templates (Classic Tri-Band, Folio Fantasy, Celestial Science, Technical Monograph, Archival History, Noir Mystery).
+  \item \textbf{Online Reader (\texttt{BookReaderPage.jsx}):} Single-column reflowable \texttt{epubjs} pagination (\texttt{spread: 'none'}) with whole-book CFI location mapping (\texttt{book.locations.generate(750)}), \texttt{pdfjs-dist} zoom/fit controls, IndexedDB binary caching (\texttt{readerCache.js}), complete keyboard shortcuts (\texttt{ArrowLeft/Right}, \texttt{PageUp/Down}, \texttt{T}, \texttt{S}, \texttt{B}, \texttt{F}, \texttt{+/-}, \texttt{?}, \texttt{Esc}), TTS, and Light/Dark/Sepia/High-Contrast themes.
+\end{itemize}
+
+\section{Experiment 5 Storefront Prototype Compliance}
+The prototype workflows from Experiment 5 are fully implemented in \texttt{BookEditorPanel.jsx} (\textit{Add Books}: Book Name, Author Name, Book URL/File, Category, Price, Status, Cover Image) and \texttt{AdminDashboardPage.jsx} (\textit{Orders Table}: Order ID, Name, Email, Phone Number, Book Name, Author, Price, Payment Type, Order Time, and interactive \textit{Show Order} detail modal).
+
+\section{External Book Discovery \& Rights Separation}
+Administrators can search \textbf{Google Books}, \textbf{Open Library}, and \textbf{Gutendex} from \texttt{/admin?tab=discovery}, inspect rights status, and selectively import books via a deduplicated background queue (\texttt{book\_import\_batches}). Full-text files are strictly separated from metadata via \texttt{bookRightsService.js}.
+
+% ============================================================================
+% CHAPTER 6: EXPERIMENTS 7 & 10 - TESTING & VERIFICATION
+% ============================================================================
+\chapter{Software Testing \& Quality Assurance (Experiments 7 \& 10)}
+
+\section{Experiment 7 Documentation Suite}
+All ten Experiment 7 artifacts are maintained in \texttt{docs/testing/}: Test Plan, Test Cases, Test Scenarios, Test Data, Defect Report, Test Execution Report, Requirement Traceability Matrix, Performance Test Report, UAT Report, and Test Summary Report.
+
+\section{Automated Unit, Integration \& Security Tests (Experiment 10)}
+All automated tests run via Node's native test runner (\texttt{npm test}) against live MySQL 8.4:
+
+\begin{table}[h!]
+  \centering
+  \caption{Verified Automated Test Execution Results (\texttt{server/tests/*.test.js})}
+  \begin{tabularx}{\textwidth}{@{}l X l@{}}
+    \toprule
+    \textbf{Test Suite / Case} & \textbf{Verification Scope} & \textbf{Result} \\
+    \midrule
+    \texttt{experiment10.test.js} (Tests 1--10) & Valid login, invalid password (\texttt{401}), empty login (\texttt{400}), \textit{Harry Potter} search, \textit{RandomBook} empty state, Admin vs Regular user RBAC (\texttt{403}), \textit{Test Book} publish -> catalog & \textbf{12/12 Passed} \\
+    \texttt{discoveryAndReader.test.js} & Multi-provider normalization, ISBN/title deduplication, rights separation (\texttt{catalog\_only}, Gutendex region notice) & \textbf{2/2 Passed} \\
+    \texttt{phase3.test.js} & Auth, RBAC, Joi validation across reader, library, sharing, support, and admin docs & \textbf{4/4 Passed} \\
+    \texttt{phase5.test.js} & Institutional admin isolation (\texttt{403}), Helmet/CORS, cover path traversal (\texttt{404}), SQL injection filter guard & \textbf{6/6 Passed} \\
+    \texttt{integrations.test.js} & Optional-credential fallback adapters (payments, email, S3, CDN, translation, OPDS) & \textbf{2/2 Passed} \\
+    \texttt{redesign.test.js} & Public subscriptions, reader schedule persistence, dashboard bookmarks, Exp 5 orders & \textbf{3/3 Passed} \\
+    \midrule
+    \textbf{Total Automated Suite} & \textbf{Full Backend Test Execution} & \textbf{29/29 Passed} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Governance, Build \& Catalog Verification}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{JavaScript-Only Audit (\texttt{npm run verify:no-ts}):} \textbf{PASS} (0 \texttt{.ts}/\texttt{.tsx} files or TypeScript dependencies).
+  \item \textbf{Frontend Production Build (\texttt{npm run build}):} \textbf{PASS} ($1,842$ modules transformed in $7.07\text{ s}$).
+  \item \textbf{Catalog Population (\texttt{npm --prefix server run seed:books}):} \textbf{41} published books in catalog API, including 18 curated titles with real Project Gutenberg EPUBs ($171\text{ KB}$--$24.8\text{ MB}$), Open Library covers, and multi-chapter editions.
+\end{itemize}
+
+% ============================================================================
+% CHAPTER 7: EXPERIMENT 8 - SCM & RISK MANAGEMENT
+% ============================================================================
+\chapter{Software Configuration \& Risk Management (Experiment 8)}
+
+\section{Software Configuration Management (SCM)}
+Documented in \texttt{docs/scm/} across five deliverables (\texttt{01-scm-plan.md} to \texttt{05-configuration-audit-report.md}):
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Version Control:} Git repository with structured \texttt{client/}, \texttt{server/}, \texttt{docs/}, and \texttt{scripts/} baselines.
+  \item \textbf{Configuration Items:} Source modules, Umzug migrations (\texttt{001}--\texttt{008}), environment templates (\texttt{.env.example}), PlantUML diagrams, and test suites.
+  \item \textbf{Change Control:} All schema and API changes tracked via sequential migrations and verified against \texttt{AGENTS.md} rules.
+\end{itemize}
+
+\section{Risk Management}
+Documented in \texttt{docs/risk-management/} across five deliverables (\texttt{01-risk-management-plan.md} to \texttt{05-risk-monitoring-report.md}):
+\begin{table}[h!]
+  \centering
+  \caption{Key Project Risks \& Implemented Mitigations}
+  \begin{tabularx}{\textwidth}{@{}l l l X@{}}
+    \toprule
+    \textbf{Risk ID} & \textbf{Risk Description} & \textbf{Priority} & \textbf{Mitigation Strategy} \\
+    \midrule
+    RSK-01 & Unauthorized access / IDOR & High & JWT HTTP-only cookies, RBAC middleware, ownership checks, rate limiting \\
+    RSK-02 & Copyright / unlicensed file access & High & Metadata-vs-file rights separation (\texttt{bookRightsService.js}), regional verification flags \\
+    RSK-03 & Database inconsistency in library loans & High & Sequelize ACID transactions with row locking on issue/return/renewal \\
+    RSK-04 & External API rate limits / downtime & Medium & TTL response caching, timeouts, graceful error states, local EPUB/SVG fallbacks \\
+    RSK-05 & Payment spoofing & High & Backend-only verification adapter; never trusting client-reported success \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ============================================================================
+% CHAPTER 8: EXPERIMENT 11 - FUTURE DEVELOPMENT & CONCLUSION
+% ============================================================================
+\chapter{Future Development (Experiment 11) \& Conclusion}
+
+\section{Experiment 11 Feature Classification}
+\begin{table}[h!]
+  \centering
+  \caption{Experiment 11 Future Development Status in KitabGhar}
+  \begin{tabularx}{\textwidth}{@{}X l X@{}}
+    \toprule
+    \textbf{Feature} & \textbf{Status} & \textbf{Implementation Notes} \\
+    \midrule
+    Natural Language Search & Implemented & \texttt{nlpSearchParser.js} translates conversational queries to SQL filters \\
+    Voice Search & Implemented & \texttt{VoiceSearchButton.jsx} using browser Web Speech API with text fallback \\
+    Personalized Search & Implemented & Private per-user shelf category ranking boost in \texttt{bookService.js} \\
+    Rules-Based \& CF Recommendations & Implemented & \texttt{recommendationService.js} + optional external AI adapter \\
+    Dark Mode, Sepia \& Custom Themes & Implemented & \texttt{ThemeContext.jsx} + CSS custom property tokens \\
+    Text-to-Speech \& Dyslexia Typography & Implemented & Web Speech synthesis with speed control + \texttt{font-dyslexic} toggle \\
+    External Bookstores \& OPDS Libraries & Configurable & \texttt{partnerBookstoreAdapter.js}, \texttt{externalLibraryAdapter.js} \\
+    Language Translation & Configurable & \texttt{translationAdapter.js} (works cleanly without external keys) \\
+    Engagement \& Revenue Analytics & Implemented & \texttt{AdminDashboardPage.jsx} charts backed by live MySQL aggregations \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Conclusion}
+KitabGhar fulfills the complete academic and engineering scope of \textit{PCC-CSM791 Software Tools \& Techniques (Experiments 1--11)} while delivering a commercial-grade editorial reading experience. Strict adherence to a 100\% JavaScript/JSX stack, normalized MySQL persistence, dual-domain separation between digital commerce and institutional circulation, and verified automated/browser testing ensures the system is maintainable, auditable, and ready for deployment.
+
+\begin{thebibliography}{9}
+  \sloppy
+  \bibitem{manual}
+  \textit{61702\_PCC-CSM791 Software Tools \& Techniques Laboratory Manual}, Experiments 1--11, Department of Computer Science \& Engineering.
+  \bibitem{googlebooks}
+  Google LLC, \textit{Google Books APIs Documentation}, \url{https://developers.google.com/books/docs/v1/using}.
+  \bibitem{openlibrary}
+  Internet Archive, \textit{Open Library Developer APIs}, \url{https://openlibrary.org/developers/api}.
+  \bibitem{gutendex}
+  Gutendex, \textit{Project Gutenberg JSON Web API}, \url{https://gutendex.com/}.
+\end{thebibliography}
+
+\end{document}

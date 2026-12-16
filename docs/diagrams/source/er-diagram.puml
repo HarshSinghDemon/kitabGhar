@@ -1,0 +1,222 @@
+@startuml
+title KitabGhar — Entity-Relationship Diagram (Experiment 9 & MySQL Schema)
+hide circle
+skinparam linetype ortho
+
+entity "roles" as roles {
+  *id : BIGINT <<PK>>
+  --
+  *name : VARCHAR(60)
+  *slug : VARCHAR(60) <<UQ>>
+}
+
+entity "users" as users {
+  *id : BIGINT <<PK>>
+  --
+  *email : VARCHAR(120) <<UQ>>
+  *role_id : BIGINT <<FK>>
+  *status : ENUM
+}
+
+entity "customer_profiles" as profiles {
+  *id : BIGINT <<PK>>
+  --
+  *user_id : BIGINT <<FK,UQ>>
+  *first_name : VARCHAR(60)
+  *last_name : VARCHAR(60)
+  city : VARCHAR(80)
+  phone_number : VARCHAR(20)
+}
+
+entity "login_credentials" as creds {
+  *id : BIGINT <<PK>>
+  --
+  *user_id : BIGINT <<FK,UQ>>
+  *username : VARCHAR(60) <<UQ>>
+  *password_hash : VARCHAR(255)
+}
+
+entity "authors" as authors {
+  *id : BIGINT <<PK>>
+  --
+  user_id : BIGINT <<FK>>
+  *pen_name : VARCHAR(120)
+}
+
+entity "publishers" as publishers {
+  *id : BIGINT <<PK>>
+  --
+  user_id : BIGINT <<FK>>
+  *name : VARCHAR(150)
+}
+
+entity "categories" as categories {
+  *id : BIGINT <<PK>>
+  --
+  parent_id : BIGINT <<FK>>
+  *name : VARCHAR(100) <<UQ>>
+  *slug : VARCHAR(120) <<UQ>>
+}
+
+entity "ebooks" as ebooks {
+  *id : BIGINT <<PK>>
+  --
+  *title : VARCHAR(255)
+  *slug : VARCHAR(280) <<UQ>>
+  *author_id : BIGINT <<FK>>
+  publisher_id : BIGINT <<FK>>
+  *category_id : BIGINT <<FK>>
+  *price : DECIMAL(10,2)
+  *status : ENUM
+}
+
+entity "ebook_files" as ebook_files {
+  *id : BIGINT <<PK>>
+  --
+  *ebook_id : BIGINT <<FK>>
+  *format : ENUM(pdf,epub,mobi)
+  *storage_path : VARCHAR(500)
+  *checksum_sha256 : VARCHAR(64)
+}
+
+entity "orders" as orders {
+  *id : BIGINT <<PK>>
+  --
+  *order_number : VARCHAR(40) <<UQ>>
+  *user_id : BIGINT <<FK>>
+  *total_amount : DECIMAL(10,2)
+  *status : ENUM
+}
+
+entity "order_items" as order_items {
+  *id : BIGINT <<PK>>
+  --
+  *order_id : BIGINT <<FK>>
+  *ebook_id : BIGINT <<FK>>
+  *line_total : DECIMAL(10,2)
+}
+
+entity "payments" as payments {
+  *id : BIGINT <<PK>>
+  --
+  order_id : BIGINT <<FK>>
+  subscription_id : BIGINT <<FK>>
+  *user_id : BIGINT <<FK>>
+  *payment_method : ENUM
+  *status : ENUM
+}
+
+entity "subscriptions" as subs {
+  *id : BIGINT <<PK>>
+  --
+  *user_id : BIGINT <<FK>>
+  *plan_id : BIGINT <<FK>>
+  *status : ENUM
+}
+
+entity "personal_libraries" as plib {
+  *id : BIGINT <<PK>>
+  --
+  *user_id : BIGINT <<FK>>
+  *ebook_id : BIGINT <<FK>>
+  *reading_status : ENUM
+}
+
+entity "reviews" as reviews {
+  *id : BIGINT <<PK>>
+  --
+  *user_id : BIGINT <<FK>>
+  *ebook_id : BIGINT <<FK>>
+  *rating : TINYINT
+}
+
+entity "institutions" as inst {
+  *id : BIGINT <<PK>>
+  --
+  *code : VARCHAR(40) <<UQ>>
+  *name : VARCHAR(150)
+}
+
+entity "branches" as branches {
+  *id : BIGINT <<PK>>
+  --
+  *institution_id : BIGINT <<FK>>
+  *code : VARCHAR(40)
+}
+
+entity "library_members" as members {
+  *id : BIGINT <<PK>>
+  --
+  *user_id : BIGINT <<FK>>
+  *institution_id : BIGINT <<FK>>
+  *branch_id : BIGINT <<FK>>
+  *member_code : VARCHAR(40) <<UQ>>
+  *member_type : ENUM
+}
+
+entity "physical_books" as pbooks {
+  *id : BIGINT <<PK>>
+  --
+  *institution_id : BIGINT <<FK>>
+  *title : VARCHAR(255)
+  *material_type : ENUM
+}
+
+entity "physical_book_copies" as pcopies {
+  *id : BIGINT <<PK>>
+  --
+  *physical_book_id : BIGINT <<FK>>
+  *branch_id : BIGINT <<FK>>
+  *copy_code : VARCHAR(50) <<UQ>>
+  *status : ENUM
+}
+
+entity "library_transactions" as ltxns {
+  *id : BIGINT <<PK>>
+  --
+  *transaction_code : VARCHAR(40) <<UQ>>
+  *library_member_id : BIGINT <<FK>>
+  *physical_book_copy_id : BIGINT <<FK>>
+  *issued_by_librarian_id : BIGINT <<FK>>
+  *due_date : DATE
+  *status : ENUM
+}
+
+entity "library_bills" as lbills {
+  *id : BIGINT <<PK>>
+  --
+  *bill_no : VARCHAR(40) <<UQ>>
+  *library_member_id : BIGINT <<FK>>
+  library_transaction_id : BIGINT <<FK>>
+  *total_amount : DECIMAL(10,2)
+}
+
+roles ||--o{ users
+users ||--|| profiles
+users ||--|| creds
+authors ||--o{ ebooks
+publishers ||--o{ ebooks
+categories ||--o{ ebooks
+ebooks ||--o{ ebook_files
+users ||--o{ orders
+orders ||--|{ order_items
+ebooks ||--o{ order_items
+orders ||--o{ payments
+subs ||--o{ payments
+users ||--o{ subs
+users ||--o{ plib
+ebooks ||--o{ plib
+users ||--o{ reviews
+ebooks ||--o{ reviews
+
+inst ||--o{ branches
+inst ||--o{ members
+branches ||--o{ members
+inst ||--o{ pbooks
+pbooks ||--o{ pcopies
+branches ||--o{ pcopies
+members ||--o{ ltxns
+pcopies ||--o{ ltxns
+members ||--o{ lbills
+ltxns ||--o{ lbills
+@enduml

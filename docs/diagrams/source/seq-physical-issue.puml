@@ -1,0 +1,20 @@
+@startuml
+title Sequence Diagram 6 — Institutional Physical Book Issuing
+actor Librarian
+participant "LibraryDashboardPage" as UI
+participant "LibraryController" as API
+participant "LibraryService" as Svc
+database "MySQL (library_members, physical_book_copies, library_transactions)" as DB
+
+Librarian -> UI : Select active member & available physical copy
+UI -> API : POST /api/v1/library/circulation/issue
+API -> API : authorizeRoles('librarian','institutional_admin','admin')
+API -> Svc : issuePhysicalBook(payload, actor)
+Svc -> DB : Begin Transaction & LOCK LibraryMember + PhysicalBookCopy
+Svc -> Svc : Verify same institution, active status, quota & copy available
+Svc -> Svc : Check no duplicate active transaction exists
+Svc -> DB : Create LibraryTransaction (issued, dueDate)
+Svc -> DB : Set copy status='issued', member.booksIssuedCount++, book.availableQuantity--
+Svc -> DB : Insert Notification (library_issue) & AuditLog
+Svc --> UI : 201 Issued + Printable Receipt
+@enduml

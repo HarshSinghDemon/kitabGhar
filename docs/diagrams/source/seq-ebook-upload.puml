@@ -1,0 +1,27 @@
+@startuml
+title Sequence Diagram 3 — eBook Creation, File Upload & Publishing
+actor "Author / Publisher / Admin" as Creator
+participant "BookEditorPanel" as UI
+participant "Multer & UploadController" as API
+participant "BookService & UploadService" as Svc
+participant "server/uploads/ebooks" as FS
+database "MySQL (ebooks, ebook_files, audit_logs)" as DB
+
+Creator -> UI : Submit book metadata & status
+UI -> API : POST /api/v1/books
+API -> API : authenticate + authorizeRoles('author','publisher','admin')
+API -> Svc : createBook(payload, actor)
+Svc -> DB : Insert Ebook + tags inside transaction
+DB --> Svc : Created ebookId
+Svc --> UI : 201 Created
+
+Creator -> UI : Select PDF/EPUB/MOBI files
+UI -> API : POST /api/v1/uploads/books/:ebookId/files
+API -> API : Multer validate extension & size
+API -> FS : Write UUID filename outside public root
+API -> Svc : attachEbookFiles(ebookId, files)
+Svc -> Svc : Compute SHA-256 checksum
+Svc -> DB : Upsert EbookFile + AuditLog
+DB --> Svc : Saved file records
+Svc --> UI : 201 Created + upload progress 100%
+@enduml

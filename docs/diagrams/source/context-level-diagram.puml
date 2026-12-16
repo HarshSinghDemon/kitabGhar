@@ -1,0 +1,46 @@
+@startuml
+title KitabGhar — Modernized Context Level Diagram (Experiment 3)
+left to right direction
+skinparam shadowing false
+skinparam rectangleBorderColor #5B21B6
+skinparam rectangleBackgroundColor #FAF8F5
+
+rectangle "KitabGhar\nUnified eBook & Institutional\nLibrary System" as System #EBE0FE
+
+actor "Customers" as Customer
+actor "Authors" as Author
+actor "Publishers" as Publisher
+actor "Administrators" as Admin
+actor "Librarians" as Librarian
+actor "Institutional\nMembers" as Member
+rectangle "Payment\nServices" as PaymentSvc
+rectangle "Email\nServices" as EmailSvc
+rectangle "External Library\nServices (OPDS)" as ExtLib
+
+Customer --> System : Search queries, Cart, Orders, Reviews, Progress sync
+System --> Customer : Catalog, Reader streams, Invoices, Recommendations
+
+Author --> System : Manuscripts (PDF/EPUB/MOBI), Cover art, Metadata
+System --> Author : Publishing status, Sales & Royalty analytics
+
+Publisher --> System : Bulk CSV imports, Imprint catalog, Author roster
+System --> Publisher : Sales reports, Revenue summaries
+
+Admin --> System : RBAC rules, Moderation decisions, Settings, Broadcasts
+System --> Admin : Analytics charts, Audit logs, Support queue
+
+Librarian --> System : Physical inventory, Issue, Return, Renew, Bills
+System --> Librarian : Availability checks, Fine calculations, Reports
+
+Member --> System : Membership lookup, Loan inquiries
+System --> Member : Issued books, Due dates, Fine notices
+
+System --> PaymentSvc : Payment intent / verification payload
+PaymentSvc --> System : Verification status, Provider reference
+
+System --> EmailSvc : Verification, Reset, Alert emails
+EmailSvc --> System : Delivery receipt / Dev outbox status
+
+System --> ExtLib : Federated catalog queries (adapter)
+ExtLib --> System : External holdings metadata
+@enduml

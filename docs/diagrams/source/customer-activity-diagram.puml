@@ -1,0 +1,25 @@
+@startuml
+title KitabGhar — Customer Activity Diagram (Experiment 4 Page 9 Modernized)
+start
+:Navigate to KitabGhar Storefront;
+if (Authenticated?) then (no)
+  :Login or Register Account;
+endif
+:Search for eBook (Keyword / NLP / Voice / Filters);
+if (Results Found?) then (yes)
+  :Select Book & View Details;
+  if (Free or Subscribed?) then (yes)
+    :Unlock in Personal Library;
+  else (no)
+    :Add to Cart or Wishlist;
+    :Proceed to Checkout & Verify Payment;
+  endif
+  :Open Online Reader (PDF.js / EPUB.js);
+  :Sync Reading Progress, Bookmarks & Annotations;
+  :Optional Share Notes or Write Verified Review;
+else (no)
+  :Display "No Results Found" & Refine Filters;
+endif
+:Manage Profile, Notifications & Support;
+stop
+@enduml

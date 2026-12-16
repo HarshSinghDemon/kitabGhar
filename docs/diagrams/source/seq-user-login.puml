@@ -1,0 +1,28 @@
+@startuml
+title Sequence Diagram 1 — User Login & Session Issuance
+actor User
+participant "React LoginPage" as UI
+participant "Express AuthController" as API
+participant "AuthService" as Svc
+database "MySQL (users, login_credentials)" as DB
+
+User -> UI : Enter usernameOrEmail & password
+UI -> API : POST /api/v1/auth/login
+API -> API : Joi validateRequest(loginSchema)
+API -> Svc : loginUser(credentials)
+Svc -> DB : Fetch LoginCredential.scope('withSecrets')
+DB --> Svc : Credential + passwordHash + lock state
+Svc -> Svc : bcrypt.compare(password, passwordHash)
+alt Invalid password
+  Svc -> DB : Increment failedLoginAttempts
+  Svc --> API : 401 Invalid credentials
+  API --> UI : Display error message
+else Valid password
+  Svc -> Svc : Sign JWT accessToken & refreshToken
+  Svc -> DB : Update refreshTokenHash & lastLoginAt
+  Svc -> DB : Insert AuditLog (user.login)
+  Svc --> API : { user, accessToken, refreshToken }
+  API --> UI : 200 OK + Set HTTP-only cookies
+  UI --> User : Redirect to role workspace
+end
+@enduml

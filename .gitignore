@@ -1,0 +1,70 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Environment variables (keep *.env.example tracked)
+.env
+.env.*
+!.env.example
+client/.env
+client/.env.*
+!client/.env.example
+server/.env
+server/.env.*
+!server/.env.example
+
+# Build & bundler outputs
+client/dist/
+client/build/
+client/.vite/
+.vite/
+dist/
+build/
+
+# Logs, runtime & local uploads (25MB+ downloaded books/covers)
+logs/
+*.log
+*.pid
+*.tmp
+tmp/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Database dumps & local backups
+*.sql
+*.dump
+*.bak
+
+# LaTeX build artifacts (keep .tex source tracked)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.out
+*.toc
+*.synctex.gz
+
+# Local AI / Agent tool directories
+.gemini/
+.agents/
+.impeccable/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Coverage & test artifacts
+coverage/
+.nyc_output/

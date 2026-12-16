@@ -1,0 +1,30 @@
+@startuml
+title Sequence Diagram 5 — Online Reading & Progress Synchronization
+actor Reader
+participant "BookReaderPage (PDF.js / EPUB.js)" as UI
+participant "ReaderController" as API
+participant "ReaderService" as Svc
+database "MySQL (personal_libraries, reading_progress, bookmarks)" as DB
+
+Reader -> UI : Open /reader/:ebookId
+UI -> API : GET /api/v1/reader/:ebookId/session
+API -> Svc : assertReaderEntitlement(ebookId, user)
+Svc -> DB : Check PersonalLibrary / Subscription / Free
+DB --> Svc : Entitled + Progress + Bookmarks + Preferences
+Svc --> UI : 200 Session payload
+
+UI -> API : GET /api/v1/reader/:ebookId/stream/:format
+API -> Svc : resolveReaderStream(ebookId, format, user)
+Svc --> UI : Binary stream (application/pdf or application/epub+zip)
+
+Reader -> UI : Navigate pages / highlight / adjust TTS
+UI -> API : PUT /api/v1/reader/:ebookId/progress
+API -> Svc : syncReadingProgress(ebookId, user, payload)
+Svc -> DB : Lock ReadingProgress FOR UPDATE
+alt clientTimestamp < server syncedAt
+  Svc --> API : 409 Conflict (preserve newer progress)
+else Valid update
+  Svc -> DB : Update progress, totalReadingSeconds, streakDays, version++
+  Svc --> API : 200 Synced
+end
+@enduml

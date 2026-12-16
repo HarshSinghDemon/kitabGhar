@@ -1,0 +1,30 @@
+@startuml
+title Sequence Diagram 4 — eBook Purchase & Payment Verification
+actor Customer
+participant "CheckoutPage" as UI
+participant "CommerceController" as API
+participant "CommerceService & PaymentAdapter" as Svc
+database "MySQL (orders, payments, personal_libraries)" as DB
+
+Customer -> UI : Confirm cart / direct buy & payment method
+UI -> API : POST /api/v1/orders/checkout
+API -> Svc : createCheckoutOrder(userId, payload)
+Svc -> DB : Calculate totals & create Order (pending) + OrderItems
+Svc -> Svc : paymentAdapter.createIntent(...)
+Svc -> DB : Create Payment (pending)
+Svc --> UI : { order, payment, paymentIntent }
+
+Customer -> UI : Confirm payment
+UI -> API : POST /api/v1/payments/verify
+API -> Svc : verifyPaymentOnBackend(userId, payload)
+Svc -> Svc : paymentAdapter.verifyPayment(...)
+alt Verified
+  Svc -> DB : Update Payment (completed) & Order (paid)
+  Svc -> DB : Grant PersonalLibrary entitlement & clear CartItems
+  Svc -> DB : Insert Notification (order_confirmed)
+  Svc --> UI : 200 OK { verified: true }
+else Failed
+  Svc -> DB : Update Payment (failed, failureReason)
+  Svc --> UI : 402 Payment Failed
+end
+@enduml

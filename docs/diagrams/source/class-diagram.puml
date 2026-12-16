@@ -1,0 +1,220 @@
+@startuml
+title KitabGhar — Comprehensive Class Diagram (Experiments 4 & 9)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+class User {
+  +id: BigInt
+  +email: String
+  +status: Enum
+  +emailVerifiedAt: Date
+  +register()
+  +login()
+  +changePassword()
+}
+
+class Customer {
+  +firstName: String
+  +lastName: String
+  +dob: Date
+  +gender: Enum
+  +city: String
+  +phoneNumber: String
+  +readingPreferences: JSON
+  +updateProfile()
+  +getDashboard()
+}
+
+class Author {
+  +id: BigInt
+  +penName: String
+  +biography: Text
+  +verified: Boolean
+  +uploadBook()
+  +viewRoyalties()
+}
+
+class Publisher {
+  +id: BigInt
+  +name: String
+  +imprint: String
+  +contactEmail: String
+  +bulkImportCsv()
+  +viewSalesReports()
+}
+
+class Administrator {
+  +moderateReview()
+  +manageRoles()
+  +viewAnalytics()
+  +broadcastAnnouncement()
+}
+
+class Librarian {
+  +id: BigInt
+  +employeeCode: String
+  +designation: String
+  +searchBook()
+  +verifyMember()
+  +issueBook()
+  +returnBook()
+  +calculateFine()
+  +createBill()
+}
+
+class Institution {
+  +id: BigInt
+  +name: String
+  +code: String
+  +type: Enum
+  +settingsJson: JSON
+  +updateSettings()
+}
+
+class Branch {
+  +id: BigInt
+  +name: String
+  +code: String
+  +address: String
+  +phone: String
+}
+
+class MemberRecord {
+  +id: BigInt
+  +memberCode: String
+  +memberType: Enum
+  +dateOfMembership: Date
+  +booksIssuedCount: Int
+  +maxBookLimit: Int
+  +status: Enum
+  +retrieveMember()
+  +increaseBookIssued()
+  +decreaseBookIssued()
+  +payBill()
+}
+
+class Student {
+  +enrollmentNo: String
+  +department: String
+  +program: String
+  +semester: Int
+}
+
+class Faculty {
+  +employeeNo: String
+  +department: String
+  +designation: String
+}
+
+class Book {
+  +id: BigInt
+  +title: String
+  +isbn: String
+  +price: Decimal
+  +edition: String
+  +status: Enum
+  +rackNo: String
+  +dateOfPurchase: Date
+  +displayBookDetails()
+  +updateStatus()
+}
+
+class Category {
+  +id: BigInt
+  +name: String
+  +slug: String
+  +description: String
+}
+
+class Review {
+  +id: BigInt
+  +rating: TinyInt
+  +title: String
+  +comment: Text
+  +moderationStatus: Enum
+  +submit()
+  +report()
+}
+
+class Subscription {
+  +id: BigInt
+  +status: Enum
+  +startsAt: Date
+  +endsAt: Date
+  +autoRenew: Boolean
+  +activate()
+  +renew()
+  +cancel()
+}
+
+class Order {
+  +id: BigInt
+  +orderNumber: String
+  +invoiceNumber: String
+  +totalAmount: Decimal
+  +status: Enum
+  +checkout()
+  +generateInvoice()
+}
+
+class Payment {
+  +id: BigInt
+  +paymentMethod: Enum
+  +providerReference: String
+  +amount: Decimal
+  +status: Enum
+  +verify()
+  +refund()
+}
+
+class Transaction {
+  +id: BigInt
+  +transactionCode: String
+  +dateOfIssue: Date
+  +dueDate: Date
+  +dateOfReturn: Date
+  +status: Enum
+  +createTransaction()
+  +renewTransaction()
+  +closeTransaction()
+}
+
+class Bill {
+  +id: BigInt
+  +billNo: String
+  +billDate: Date
+  +totalAmount: Decimal
+  +paidAmount: Decimal
+  +status: Enum
+  +billCreate()
+  +billUpdate()
+}
+
+User <|-- Customer
+User <|-- Author
+User <|-- Publisher
+User <|-- Administrator
+User <|-- Librarian
+MemberRecord <|-- Student
+MemberRecord <|-- Faculty
+
+Author "1" -- "*" Book : authors
+Publisher "1" -- "*" Book : publishes
+Category "1" -- "*" Book : categorizes
+Customer "1" -- "*" Review : writes
+Book "1" -- "*" Review : receives
+Customer "1" -- "*" Subscription : holds
+Customer "1" -- "*" Order : places
+Order "1" -- "*" Payment : settledBy
+Subscription "1" -- "*" Payment : billedBy
+
+Institution "1" *-- "*" Branch : contains
+Institution "1" -- "*" MemberRecord : registers
+Branch "1" -- "*" Librarian : staffs
+Librarian "1" -- "*" Transaction : processes
+MemberRecord "1" -- "*" Transaction : borrows
+Book "1" -- "*" Transaction : circulatedIn
+Librarian "1" -- "*" Bill : creates
+MemberRecord "1" -- "*" Bill : pays
+Transaction "0..1" -- "*" Bill : references
+@enduml

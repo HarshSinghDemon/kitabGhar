@@ -1,0 +1,27 @@
+@startuml
+title KitabGhar — Administrator Activity Diagram (Experiment 4 Page 10 Modernized)
+start
+:Administrator Login;
+if (Role == admin?) then (yes)
+  :Load Admin Dashboard & Real-Time Analytics;
+  repeat
+    :Select Management Module;
+    if (Module?) then (Catalog & Procurement)
+      :Search Books / Authors / Publishers;
+      :Create, Edit, Bulk CSV Import or Publish eBooks;
+    elseif (Users & RBAC) then
+      :Assign Roles & Update Permissions;
+    elseif (Orders & Payments) then
+      :Inspect Orders, Subscriptions & Process Refunds;
+    elseif (Moderation & Support) then
+      :Moderate Flagged Reviews & Resolve Support Tickets;
+    else (Governance)
+      :Review Audit Logs, Settings & Documentation Center;
+    endif
+  repeat while (Continue Admin Tasks?) is (yes)
+  :Logout & Clear HTTP-Only Session;
+else (no)
+  :Return 403 Access Denied;
+endif
+stop
+@enduml

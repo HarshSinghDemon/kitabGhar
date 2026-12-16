@@ -1,0 +1,92 @@
+@startuml
+title KitabGhar — Unified Use Case Diagram (Experiments 4 & 9)
+left to right direction
+skinparam shadowing false
+
+actor "Guest" as Guest
+actor "Customer" as Customer
+actor "Author" as Author
+actor "Publisher" as Publisher
+actor "Student" as Student
+actor "Faculty" as Faculty
+actor "Librarian" as Librarian
+actor "Institutional Admin" as InstAdmin
+actor "Platform Admin" as Admin
+
+rectangle "KitabGhar Platform" {
+  usecase "Browse & Search eBooks" as UC_Browse
+  usecase "Register & Login" as UC_Auth
+  usecase "Manage Cart & Wishlist" as UC_Cart
+  usecase "Purchase eBooks & Subscribe" as UC_Buy
+  usecase "Read Online (PDF/EPUB) & TTS" as UC_Read
+  usecase "Bookmark, Annotate & Share" as UC_Notes
+  usecase "Rate & Review eBooks" as UC_Review
+  usecase "Open Support Ticket" as UC_Support
+
+  usecase "Upload eBooks & Covers" as UC_Upload
+  usecase "Bulk CSV Import" as UC_CSV
+  usecase "View Sales & Royalties" as UC_Royalties
+
+  usecase "View Campus Library Pass" as UC_Pass
+  usecase "Add Branch & Librarians" as UC_Branch
+  usecase "Manage Physical Inventory" as UC_Inventory
+  usecase "Manage Student & Faculty Members" as UC_Members
+  usecase "Issue Physical Book" as UC_Issue
+  usecase "Return Book & Calculate Fine" as UC_Return
+  usecase "Renew Physical Loan" as UC_Renew
+  usecase "Generate & Settle Bills" as UC_Bill
+  usecase "View Library Reports" as UC_LibReports
+
+  usecase "Manage Users, Roles & Permissions" as UC_RBAC
+  usecase "Moderate Reviews & Reports" as UC_Mod
+  usecase "View Platform Analytics & Audit Logs" as UC_Analytics
+  usecase "Access Documentation Center" as UC_Docs
+}
+
+Guest --> UC_Browse
+Guest --> UC_Auth
+
+Customer --> UC_Browse
+Customer --> UC_Auth
+Customer --> UC_Cart
+Customer --> UC_Buy
+Customer --> UC_Read
+Customer --> UC_Notes
+Customer --> UC_Review
+Customer --> UC_Support
+
+Author --> UC_Upload
+Author --> UC_CSV
+Author --> UC_Royalties
+
+Publisher --> UC_Upload
+Publisher --> UC_CSV
+Publisher --> UC_Royalties
+
+Student --> UC_Browse
+Student --> UC_Read
+Student --> UC_Pass
+
+Faculty --> UC_Browse
+Faculty --> UC_Read
+Faculty --> UC_Pass
+
+Librarian --> UC_Inventory
+Librarian --> UC_Members
+Librarian --> UC_Issue
+Librarian --> UC_Return
+Librarian --> UC_Renew
+Librarian --> UC_Bill
+Librarian --> UC_LibReports
+
+InstAdmin --> UC_Branch
+InstAdmin --> UC_Inventory
+InstAdmin --> UC_Members
+InstAdmin --> UC_LibReports
+
+Admin --> UC_RBAC
+Admin --> UC_Mod
+Admin --> UC_Analytics
+Admin --> UC_Docs
+Admin --> UC_Support
+@enduml

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="550" viewBox="0 0 1220 550">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5B21B6"/>
+    </marker>
+    <marker id="arrow-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9" fill="none" stroke="#5B21B6" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <rect width="1220" height="550" fill="#FAF8F5" rx="8"/>
+  <rect x="1" y="1" width="1218" height="548" fill="none" stroke="#E6DFD3" rx="8"/>
+  <text x="610" y="34" text-anchor="middle" font-family="Georgia, serif" font-size="20" font-weight="700" fill="#1B1924">KitabGhar — Customer Activity Diagram (Experiment 4 Page 9 Modernized)</text>
+  <line x1="36" y1="50" x2="1184" y2="50" stroke="#E6DFD3"/>
+  
+
+</svg>

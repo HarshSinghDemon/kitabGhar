@@ -1,0 +1,41 @@
+{
+  "name": "kitabghar-server",
+  "version": "1.0.0",
+  "description": "KitabGhar — Ebook Management System & Institutional Library Backend API (JavaScript ESM)",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "node --test tests/*.test.js",
+    "db:test": "node src/scripts/checkDb.js",
+    "db:migrate": "node src/database/migrator.js up",
+    "db:migrate:undo": "node src/database/migrator.js down",
+    "db:migrate:status": "node src/database/migrator.js status",
+    "db:seed": "node src/database/seeder.js up",
+    "db:seed:undo": "node src/database/seeder.js down",
+    "seed:books": "node src/scripts/seedBooks.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.7.5",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "csv-parse": "^7.0.3",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "joi": "^17.13.3",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.11.5",
+    "nodemailer": "^10.6.7",
+    "sequelize": "^6.37.5",
+    "umzug": "^3.8.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}

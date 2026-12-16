@@ -1,0 +1,26 @@
+@startuml
+title Sequence Diagram 2 — eBook Search & NLP Filtering
+actor User
+participant "ExploreBooksPage" as UI
+participant "BookController" as API
+participant "NLPParser & BookService" as Svc
+database "MySQL (ebooks, categories, search_history)" as DB
+
+User -> UI : Enter query (keyword, NLP, or voice transcript)
+UI -> API : GET /api/v1/books/search?q=...&filters
+API -> Svc : queryBooks(filters, userId, recordHistory=true)
+Svc -> Svc : parseNaturalLanguageQuery(q)
+Svc -> DB : Query published ebooks + author + category + publisher
+DB --> Svc : Matching rows + total count
+opt Authenticated User
+  Svc -> DB : Record SearchHistory
+  Svc -> Svc : Apply private category affinity ranking boost
+end
+Svc --> API : { books, interpretedQuery, pagination }
+API --> UI : 200 OK JSON
+alt books.length == 0
+  UI --> User : Render "No Results Found" empty state
+else books.length > 0
+  UI --> User : Render BookCard grid + pagination
+end
+@enduml

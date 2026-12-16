@@ -1,0 +1,21 @@
+@startuml
+title Sequence Diagram 7 — Physical Book Return & Overdue Fine Calculation
+actor Librarian
+participant "LibraryDashboardPage" as UI
+participant "LibraryController" as API
+participant "LibraryService & libraryRules" as Svc
+database "MySQL (library_transactions, physical_book_copies, library_fines)" as DB
+
+Librarian -> UI : Select active transaction & copy condition
+UI -> API : POST /api/v1/library/circulation/return
+API -> Svc : returnPhysicalBook(payload, actor)
+Svc -> DB : Begin Transaction & LOCK Transaction, Member, Copy
+Svc -> Svc : calculateOverdueFine(dueDate, returnDate, settings.finePerDay)
+Svc -> DB : Update Transaction (status='returned', dateOfReturn)
+Svc -> DB : Update Copy status ('available'|'damaged'|'lost') & Member booksIssuedCount--
+opt Overdue or Damaged or Lost
+  Svc -> DB : Create LibraryFine (unpaid) & Notification (library_fine)
+end
+Svc -> DB : Insert AuditLog (library.book_returned)
+Svc --> UI : 200 Returned { transaction, fine }
+@enduml

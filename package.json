@@ -1,0 +1,23 @@
+{
+  "name": "kitabghar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "KitabGhar — Ebook Management System & Institutional Library (JavaScript-Only Full Stack)",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "start": "npm --prefix server start",
+    "db:up": "node scripts/db-start.js",
+    "db:bootstrap": "node scripts/db-init-schema.js",
+    "db:test": "npm --prefix server run db:test",
+    "db:migrate": "npm --prefix server run db:migrate",
+    "db:seed": "npm --prefix server run db:seed",
+    "db:setup": "npm run db:up && npm run db:bootstrap && npm run db:test && npm run db:migrate && npm run db:seed",
+    "build": "npm --prefix client run build",
+    "test": "npm --prefix server test",
+    "verify:no-ts": "node scripts/verify-no-ts.js",
+    "install:all": "npm --prefix server install && npm --prefix client install"
+  }
+}
