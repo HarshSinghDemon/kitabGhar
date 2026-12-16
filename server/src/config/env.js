@@ -40,10 +40,16 @@ export const env = {
   host: process.env.HOST || '0.0.0.0',
   apiPrefix: process.env.API_PREFIX || '/api/v1',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
-  corsOrigins: (process.env.CORS_ORIGINS || 'http://localhost:5173')
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean),
+  corsOrigins: [
+    ...(process.env.CORS_ORIGINS || 'http://localhost:5173')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+    ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
+    ...(process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? [`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`]
+      : []),
+  ],
 
   db: {
     host: process.env.DB_HOST || '127.0.0.1',
@@ -77,7 +83,12 @@ export const env = {
   },
 
   uploads: {
-    dir: path.resolve(serverRoot, process.env.UPLOAD_DIR || './uploads'),
+    dir:
+      process.env.UPLOAD_DIR
+        ? path.resolve(serverRoot, process.env.UPLOAD_DIR)
+        : process.env.VERCEL === '1'
+          ? '/tmp/kitabghar-uploads'
+          : path.resolve(serverRoot, './uploads'),
     maxFileSizeMb: toInt(process.env.MAX_FILE_SIZE_MB, 50),
     allowedFormats: (process.env.ALLOWED_EBOOK_FORMATS || 'pdf,epub,mobi')
       .split(',')

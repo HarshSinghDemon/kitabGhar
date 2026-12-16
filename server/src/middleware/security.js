@@ -20,7 +20,7 @@ export const authLimiter = rateLimit({
 
 export function applySecurityMiddleware(app) {
   app.disable('x-powered-by');
-  if (env.isProduction) {
+  if (env.isProduction || process.env.VERCEL === '1') {
     app.set('trust proxy', 1);
   }
 
